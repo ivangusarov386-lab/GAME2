@@ -1,0 +1,90 @@
+{
+  "scope": "GAME2 project",
+  "skills": [
+    "godot-gamedev",
+    "sprite-pipeline"
+  ],
+  "review": "PASS: instructions, agent metadata, required references and all three image-processing helpers statically reviewed before installation",
+  "files": [
+    {
+      "repository": "setcodes/gamedev-skills",
+      "path": "skills/godot-gamedev/SKILL.md",
+      "commit": "096c224aa498a789fa99d476583029fcb9f538e1",
+      "blob_sha": "0263a40380d02cb0176e04261dc27381de3753eb",
+      "installed_path": ".agents/skills/godot-gamedev/SKILL.md",
+      "sha256": "b905f10ed48a810853da51d614700046620a74a3566bf2f7d1a4ad7e8dbdf347"
+    },
+    {
+      "repository": "setcodes/gamedev-skills",
+      "path": "skills/godot-gamedev/LICENSE",
+      "commit": "096c224aa498a789fa99d476583029fcb9f538e1",
+      "blob_sha": "15770f9c8fb91aa409c90aff11d97ce40f797941",
+      "installed_path": ".agents/skills/godot-gamedev/LICENSE",
+      "sha256": "8216697406035baa3cbc143c1f7962d5a92640eb6d5a028c2565891057418bd8"
+    },
+    {
+      "repository": "setcodes/gamedev-skills",
+      "path": "skills/godot-gamedev/agents/openai.yaml",
+      "commit": "096c224aa498a789fa99d476583029fcb9f538e1",
+      "blob_sha": "79d8fc2ebd9455e9fa926cb3ebffc8ecd6b49f53",
+      "installed_path": ".agents/skills/godot-gamedev/agents/openai.yaml",
+      "sha256": "3481ca7aed9c7d76311121348a02118f71a0a0548d947cda7d8b52f8265fdd92"
+    },
+    {
+      "repository": "setcodes/gamedev-skills",
+      "path": "skills/godot-gamedev/references/verification.md",
+      "commit": "096c224aa498a789fa99d476583029fcb9f538e1",
+      "blob_sha": "c2e0b2aecf24e7867f5e23bfe96af97d2218e04e",
+      "installed_path": ".agents/skills/godot-gamedev/references/verification.md",
+      "sha256": "1d03241c731fc0725fc582c18ddf77c604a8b9919ee3cf163cd97fa2a7300011"
+    },
+    {
+      "repository": "openai/plugins",
+      "path": "plugins/game-studio/skills/sprite-pipeline/SKILL.md",
+      "commit": "981b02c0c44058b595f3b4180002c3ae3c806d40",
+      "blob_sha": "a31ef15cf890426873a805ced1ed9b11f16a1efa",
+      "installed_path": ".agents/skills/sprite-pipeline/SKILL.md",
+      "sha256": "eaaca5ef3faef575164e0775394980318b5561ba54fe7552dbe41971717cc7fc"
+    },
+    {
+      "repository": "openai/plugins",
+      "path": "plugins/game-studio/skills/sprite-pipeline/agents/openai.yaml",
+      "commit": "981b02c0c44058b595f3b4180002c3ae3c806d40",
+      "blob_sha": "fe41692205c1ca5c973f6e8d69362bea1a5b074c",
+      "installed_path": ".agents/skills/sprite-pipeline/agents/openai.yaml",
+      "sha256": "e99afc9cc7b8514566fe7622cd83fcf2b447fc1443e764642e2f3c3de2181f80"
+    },
+    {
+      "repository": "openai/plugins",
+      "path": "plugins/game-studio/scripts/build_sprite_edit_canvas.py",
+      "commit": "981b02c0c44058b595f3b4180002c3ae3c806d40",
+      "blob_sha": "fc1b2a2ef3bbb529d818fd58d722e3a180847c43",
+      "installed_path": ".agents/scripts/build_sprite_edit_canvas.py",
+      "sha256": "c04fa1becb078c02c60f66ce8ada736983fef77e09f80158816b23098d889b95"
+    },
+    {
+      "repository": "openai/plugins",
+      "path": "plugins/game-studio/scripts/normalize_sprite_strip.py",
+      "commit": "981b02c0c44058b595f3b4180002c3ae3c806d40",
+      "blob_sha": "9bb3e0485550b3a27942fe2eb634495529982254",
+      "installed_path": ".agents/scripts/normalize_sprite_strip.py",
+      "sha256": "746403f79454a9ae072fd46e337f9b0b3dad9bd07b080b7523e412a71f3a8ec0"
+    },
+    {
+      "repository": "openai/plugins",
+      "path": "plugins/game-studio/scripts/render_sprite_preview_sheet.py",
+      "commit": "981b02c0c44058b595f3b4180002c3ae3c806d40",
+      "blob_sha": "8937ed83873e8766982bd52f2ca261db5527f47d",
+      "installed_path": ".agents/scripts/render_sprite_preview_sheet.py",
+      "sha256": "a72468c463b12a44898a26981b14e6f35eb60c0d1814566dd3e32fea85a3e890"
+    },
+    {
+      "repository": "openai/plugins",
+      "path": "plugins/game-studio/references/sprite-pipeline.md",
+      "commit": "981b02c0c44058b595f3b4180002c3ae3c806d40",
+      "blob_sha": "d3804a623b7c98f43051f0d1015f33364ac8c9be",
+      "installed_path": ".agents/references/sprite-pipeline.md",
+      "sha256": "75ccf6f3329e3af78f55d804c6997675297dc239ce282570d47a59f65241a009"
+    }
+  ]
+}
