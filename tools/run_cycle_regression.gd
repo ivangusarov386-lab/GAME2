@@ -4,18 +4,23 @@ const Jump = preload("res://scripts/gto/events/long_jump_event.gd")
 const Sprint = preload("res://scripts/gto/events/sprint_event.gd")
 
 func _ready() -> void:
-	# Each physical leg must take a turn leading; a full cycle repeats exactly.
-	for phase in [0.0, 0.4, 1.0, 2.1, 5.0]:
-		for side in range(2):
-			var pose := Cycle.joint_pose(phase, side)
-			var loop := Cycle.joint_pose(phase + TAU, side)
-			var swapped := Cycle.joint_pose(phase + PI, 1 - side)
-			assert(pose[1].distance_to(loop[1]) < 0.001)
-			assert((pose[1] - pose[0]).distance_to(swapped[1] - swapped[0]) < 0.001)
-	var front := Cycle.joint_pose(0.0, 0)
-	var rear := Cycle.joint_pose(0.0, 1)
-	assert(front[1].x > front[0].x)
-	assert(rear[1].x < rear[0].x)
+	# Validate the actual shipped images, cache sharing, and complete two-step loop.
+	var animation := Cycle.new()
+	assert(animation._frames.size() == 8)
+	var texture := animation._frames[0]
+	var second_animation := Cycle.new()
+	assert(second_animation._frames[0] == texture)
+	var distinct_images := {}
+	for i in range(8):
+		var image: Image = animation._frames[i].get_image()
+		assert(image.get_size() == Vector2i(512, 512))
+		assert(image.get_pixel(0, 0).a == 0.0)
+		distinct_images[hash(image.get_data())] = true
+		assert(Cycle.frame_index(i * 0.25 + 0.001) == i)
+		assert(Cycle.frame_index(i * 0.25 + 2.001) == i)
+	assert(distinct_images.size() == 8)
+	assert(Cycle.frame_index(1.0) == 4)
+	assert(Cycle.frame_index(2.0) == 0)
 	for hz in [30, 60, 120]:
 		var jump := Jump.new()
 		jump.configure(1, {})
@@ -43,5 +48,5 @@ func _ready() -> void:
 		jump.free()
 	assert(is_equal_approx(Sprint.apply_tap(4.0, false, 1.0), 5.0))
 	assert(is_equal_approx(Sprint.apply_tap(4.0, true, 1.0), 2.2))
-	print("PASS: leg alternation, cycle continuity, run/jump/landing at 30/60/120 Hz, foul deceleration and sprint tap rules")
+	print("PASS: 8 distinct PNG frames, shared texture cache, two-step cycle, run/jump/landing at 30/60/120 Hz, foul deceleration and sprint tap rules")
 	get_tree().quit()

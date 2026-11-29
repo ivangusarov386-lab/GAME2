@@ -50,10 +50,13 @@ def main():
     with zipfile.ZipFile(ROOT / 'Turnir_GTO.zip') as z:
         archive_name = next(n for n in z.namelist() if n.endswith('/game/index.pck'))
         header, entries = unpack(z.read(archive_name))
-    for path in sorted((ROOT / 'game-source').rglob('*.gd')):
+    for path in sorted((ROOT / 'game-source').rglob('*')):
+        if not path.is_file() or path.suffix not in {'.gd', '.png'}:
+            continue
         name = path.relative_to(ROOT / 'game-source').as_posix()
-        entries.pop(name + '.remap', None)
-        entries.pop(name[:-3] + '.gdc', None)
+        if path.suffix == '.gd':
+            entries.pop(name + '.remap', None)
+            entries.pop(name[:-3] + '.gdc', None)
         entries[name] = path.read_bytes()
     result = pack(header, entries)
     # Verify all checksums again before replacing the playable package.

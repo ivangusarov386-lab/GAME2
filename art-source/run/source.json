@@ -1,0 +1,28 @@
+{
+  "workflow": "sprite-pipeline: single approved character reference, whole-strip generation, component isolation, one shared scale, waist anchor and source ground plane, preview and in-engine checks",
+  "generated_on": "2026-11-29",
+  "generator": "image_gen.imagegen",
+  "source_reference": {
+    "file": "character-reference.png",
+    "sha256": "ca8f1b88460c064d5a7f5a668d7efa606476cc58b3b2c505d5cefcffdc9620aa",
+    "origin": "Original exported assets/game/characters/boy_run1.png"
+  },
+  "raw_strip": {
+    "file": "raw-strip.png",
+    "sha256": "121d4cf15c0006fc177aa446254e48238ef6ee8a0a7ffe67c909db853793d0f9"
+  },
+  "frames": 8,
+  "frame_size": [
+    512,
+    512
+  ],
+  "logical_body_height": 480,
+  "foot_anchor": [
+    256,
+    496
+  ],
+  "runtime_paths": "game-source/assets/game/characters/run/01.png through 08.png",
+  "normalization_command": "python3 tools/prepare_run_frames.py --input art-source/run/raw-strip.png --out-dir game-source/assets/game/characters/run --metadata art-source/run/normalization.json",
+  "preview_command": "python3 .agents/scripts/render_sprite_preview_sheet.py --frames-dir game-source/assets/game/characters/run --out /tmp/run-preview.png --columns 4",
+  "runtime": "Whole PNG frames loaded once and shared between sprint and long-jump instances. No mesh deformation, mirroring or per-frame recoloring."
+}
