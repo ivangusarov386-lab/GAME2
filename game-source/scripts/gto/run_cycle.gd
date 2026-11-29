@@ -28,14 +28,12 @@ static func _ensure_frames() -> void:
 		loaded.append(ImageTexture.create_from_image(image))
 	_frames = loaded
 
-func draw_on(canvas: CanvasItem, foot: Vector2, height: float, stride: float, rotation: float = 0.0) -> void:
+func draw_on(canvas: CanvasItem, foot: Vector2, height: float, stride: float, rotation: float = 0.0, flip: bool = false) -> void:
 	if _frames.size() != FRAME_COUNT:
 		return
 	var scale := height / BODY_HEIGHT
-	var origin := foot - FOOT_ANCHOR * scale
-	if rotation != 0.0:
-		canvas.draw_set_transform(foot, rotation, Vector2.ONE)
-		origin = -FOOT_ANCHOR * scale
-	canvas.draw_texture_rect(_frames[frame_index(stride)], Rect2(origin, FRAME_SIZE * scale), false)
-	if rotation != 0.0:
-		canvas.draw_set_transform(Vector2.ZERO)
+	# Reflect the drawing transform, keeping the texture rectangle positive.
+	# A negative rectangle can be culled when the runner turns left.
+	canvas.draw_set_transform(foot, rotation, Vector2(-1.0 if flip else 1.0, 1.0))
+	canvas.draw_texture_rect(_frames[frame_index(stride)], Rect2(-FOOT_ANCHOR * scale, FRAME_SIZE * scale), false)
+	canvas.draw_set_transform(Vector2.ZERO)

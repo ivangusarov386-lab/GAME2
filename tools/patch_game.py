@@ -51,7 +51,7 @@ def main():
         archive_name = next(n for n in z.namelist() if n.endswith('/game/index.pck'))
         header, entries = unpack(z.read(archive_name))
     for path in sorted((ROOT / 'game-source').rglob('*')):
-        if not path.is_file() or path.suffix not in {'.gd', '.png'}:
+        if not path.is_file() or path.suffix not in {'.gd', '.png', '.json'}:
             continue
         name = path.relative_to(ROOT / 'game-source').as_posix()
         if path.suffix == '.gd':

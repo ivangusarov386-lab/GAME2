@@ -1,0 +1,47 @@
+{
+  "generated_on": "2026-11-29",
+  "generator": "image_gen.imagegen",
+  "workflow": "sprite-pipeline: each complete four-pose strip generated together from the original character reference, shared scale and prop baseline, contact sheets and in-engine checks",
+  "reference": "../run/character-reference.png",
+  "strips": {
+    "press": {
+      "file": "press-strip.png",
+      "sha256": "d3d793174375c65114d03ca7926344b9174b4be2c9fcc9efa65fc1c503372226",
+      "frames": 4,
+      "canvas": [
+        640,
+        640
+      ],
+      "baseline": [
+        320,
+        616
+      ]
+    },
+    "pushup": {
+      "file": "pushup-strip.png",
+      "sha256": "c23fa6a4425f319b3f1811660c081568f62d955ecd04cd5cecafb1a202efaa8f",
+      "frames": 4,
+      "canvas": [
+        640,
+        640
+      ],
+      "baseline": [
+        320,
+        616
+      ]
+    },
+    "flex": {
+      "file": "flex-strip.png",
+      "sha256": "ea8cb1100b950d6d33d5257975f2fed10d26edc72298bf9d69494056d5e9ae11",
+      "frames": 4,
+      "canvas": [
+        640,
+        640
+      ],
+      "baseline": [
+        320,
+        616
+      ]
+    }
+  }
+}

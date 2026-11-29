@@ -9,11 +9,13 @@ from patch_game import ROOT, pack, unpack
 
 parser = argparse.ArgumentParser()
 parser.add_argument('godot', help='Path to the Godot 4.7.2 executable')
+parser.add_argument('--suite', choices=['run', 'events'], default='run')
 args = parser.parse_args()
 header, entries = unpack((ROOT / 'index.pck').read_bytes())
 entries.pop('scripts/main.gd.remap', None)
 entries.pop('scripts/main.gdc', None)
-entries['scripts/main.gd'] = (ROOT / 'tools/run_cycle_regression.gd').read_bytes()
+suite = 'new_events_regression.gd' if args.suite == 'events' else 'run_cycle_regression.gd'
+entries['scripts/main.gd'] = (ROOT / 'tools' / suite).read_bytes()
 with tempfile.TemporaryDirectory(prefix='gto-test-') as folder:
     folder = Path(folder)
     target = folder / 'test.pck'
