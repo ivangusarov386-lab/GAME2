@@ -82,10 +82,8 @@ func draw_on(canvas: CanvasItem, foot: Vector2, height: float, stride: float, ro
 	arrays[Mesh.ARRAY_VERTEX] = points
 	arrays[Mesh.ARRAY_TEX_UV] = _uv
 	arrays[Mesh.ARRAY_INDEX] = _indices
-	var colors := PackedColorArray()
-	for side in _sides:
-		colors.append(Color(0.78, 0.8, 0.86) if side == 0 else Color.WHITE)
-	arrays[Mesh.ARRAY_COLOR] = colors
+	# Both legs retain the source skin and clothing colors. Draw order alone
+	# separates the far leg; a cool vertex tint makes its skin look grey.
 	_mesh.clear_surfaces()
 	_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	canvas.draw_mesh(_mesh, TEX)
