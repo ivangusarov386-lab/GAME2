@@ -20,6 +20,10 @@ const INTRO_LINES: Array = [
 const W := 720.0
 const H := 1280.0
 var _tournament: GtoTournament
+var _practice_mode := false
+var _practice_event_id := ""
+var _practice_best: Dictionary = {}
+var _practice_attempts: Dictionary = {}
 var _state := "title"
 var _screen_root: Control
 var _overlay_root: Control
@@ -163,6 +167,12 @@ func _medal_icon(medal: int, size_v: Vector2) -> Control:
 	return GtoUi.tex(GtoArt.MEDALS[medal], size_v)
 func show_title() -> void:
 	_close_pause()
+	if _practice_mode:
+		TuningStore.end_run()
+		_practice_best.clear()
+		_practice_attempts.clear()
+	_practice_mode = false
+	_practice_event_id = ""
 	_state = "title"
 	var s := _new_screen()
 	_title_screen = s
@@ -182,16 +192,20 @@ func show_title() -> void:
 	var pill_wrap := CenterContainer.new()
 	pill_wrap.add_child(pill)
 	_place(s, pill_wrap, Vector2(0, 196), Vector2(W, 64))
-	var box := GtoUi.vbox(18)
-	_place(s, box, Vector2(80, 990), Vector2(560, 270))
-	var start := GtoUi.button(I18n.t("title.start"), "primary", 40, 108)
+	var box := GtoUi.vbox(14)
+	_place(s, box, Vector2(80, 880), Vector2(560, 380))
+	var start := GtoUi.button(I18n.t("title.start"), "primary", 38, 96)
 	start.name = "StartButton"
 	start.pressed.connect(_on_start_pressed)
 	box.add_child(start)
-	var howto := GtoUi.button(I18n.t("title.howto"), "ghost", 32, 84)
+	var practice := GtoUi.button(I18n.t("practice.title"), "blue", 34, 88)
+	practice.name = "PracticeButton"
+	practice.pressed.connect(_on_practice_pressed)
+	box.add_child(practice)
+	var howto := GtoUi.button(I18n.t("title.howto"), "ghost", 30, 76)
 	howto.pressed.connect(_show_howto)
 	box.add_child(howto)
-	var info := GtoUi.label("", 22, Color(1, 1, 1, 0.92), 700)
+	var info := GtoUi.label("", 20, Color(1, 1, 1, 0.92), 700)
 	if SaveStore.get_best_place() > 0:
 		var counts := SaveStore.medal_counts()
 		info.text = I18n.t("title.best", { "place": SaveStore.get_best_place(), "points": SaveStore.get_best_points() }) + "\n" + I18n.t("title.medals", counts)
@@ -206,6 +220,50 @@ func _on_start_pressed() -> void:
 		_start_tournament()
 	else:
 		show_intro()
+func _on_practice_pressed() -> void:
+	AudioDirector.unlock_audio()
+	_tournament = null
+	_practice_mode = true
+	_practice_best.clear()
+	_practice_attempts.clear()
+	TuningStore.begin_run(true)
+	show_practice_menu()
+func show_practice_menu() -> void:
+	_close_pause()
+	_practice_event_id = ""
+	_state = "practice"
+	var s := _new_screen()
+	_yard_bg(s, 0.7)
+	var title := GtoUi.outlined(GtoUi.label(I18n.t("practice.title"), 58, GtoUi.C_WHITE, 900), GtoUi.C_NAVY, 12)
+	_place(s, title, Vector2(0, 28), Vector2(W, 80))
+	var intro := GtoUi.wrap(GtoUi.label(I18n.t("practice.choose_hint"), 26, GtoUi.C_WHITE, 700))
+	intro.custom_minimum_size = Vector2(620, 74)
+	_place(s, intro, Vector2(50, 112), Vector2(620, 74))
+	var list := GtoUi.vbox(10)
+	_place(s, list, Vector2(40, 206), Vector2(640, 838))
+	for id: String in GtoData.EVENT_ORDER:
+		var best: Variant = _practice_best.get(id)
+		var sub := I18n.t("practice.best_short", { "value": GtoData.format_value(id, best) }) if best != null else I18n.t("practice.goal", { "value": GtoData.norm_text(id, "gold") })
+		var button := GtoUi.button(_event_name(id) + "\n" + sub, "ghost", 28, 96)
+		button.name = "PracticeEvent_" + id
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.icon = _pose_for_event(id)
+		button.expand_icon = true
+		button.add_theme_constant_override("icon_max_width", 72)
+		button.add_theme_constant_override("h_separation", 18)
+		button.pressed.connect(_begin_practice.bind(id))
+		list.add_child(button)
+	var note := GtoUi.label(I18n.t("practice.no_score"), 22, GtoUi.C_YELLOW, 800)
+	_place(s, note, Vector2(40, 1070), Vector2(640, 44))
+	var menu := GtoUi.button(I18n.t("common.menu"), "blue", 32, 100)
+	menu.name = "PracticeMenuButton"
+	menu.pressed.connect(show_title)
+	_place(s, menu, Vector2(60, 1140), Vector2(600, 100))
+func _begin_practice(id: String) -> void:
+	if not _practice_mode or not EVENT_SCRIPTS.has(id):
+		return
+	_practice_event_id = id
+	show_explain(id)
 func _show_howto() -> void:
 	var o := _overlay("howto")
 	var card := GtoUi.panel(Color(1,1,1,0.98),36,24)
@@ -336,6 +394,8 @@ func _finish_intro() -> void:
 	SaveStore.set_tutorial_completed(true)
 	_start_tournament()
 func _start_tournament(seed_value: int = -1) -> void:
+	_practice_mode = false
+	_practice_event_id = ""
 	TuningStore.begin_run()
 	_tournament = GtoTournament.new(seed_value, float(TuningStore.get_active_value("gameplay.rivals.skill", 1.0)))
 	show_hub()
@@ -472,19 +532,28 @@ func show_explain(id: String) -> void:
 	v.add_child(norms)
 	_place(s, GtoUi.tex(_pose_for_event(id), Vector2(300, 400), TextureRect.STRETCH_KEEP_ASPECT), Vector2(20, 700), Vector2(300, 400))
 	_place(s, GtoUi.tex(GtoArt.TIGER.explain, Vector2(360, 520), TextureRect.STRETCH_KEEP_ASPECT), Vector2(340, 590), Vector2(360, 520))
-	var go := GtoUi.button(I18n.t("explain.go"), "primary", 36, 108)
+	var go := GtoUi.button(I18n.t("practice.start" if _practice_mode else "explain.go"), "primary", 36, 108)
 	go.name = "GoButton"
 	go.pressed.connect(start_attempt)
-	_place(s, go, Vector2(60, 1130), Vector2(600, 108))
+	if _practice_mode:
+		var back := GtoUi.button(I18n.t("common.back"), "ghost", 28, 108)
+		back.name = "PracticeBackButton"
+		back.pressed.connect(show_practice_menu)
+		_place(s, back, Vector2(40, 1130), Vector2(200, 108))
+		_place(s, go, Vector2(260, 1130), Vector2(420, 108))
+	else:
+		_place(s, go, Vector2(60, 1130), Vector2(600, 108))
 func start_attempt() -> void:
 	_close_pause()
 	_state = "event"
-	var id := _tournament.current_event()
+	var id := _practice_event_id if _practice_mode else _tournament.current_event()
 	_event_id = id
-	var attempt_no := _tournament.attempts_used(id) + 1
+	var attempt_no := int(_practice_attempts.get(id, 0)) + 1 if _practice_mode else _tournament.attempts_used(id) + 1
+	if _practice_mode:
+		_practice_attempts[id] = attempt_no
 	var s := _new_screen()
 	_event = EVENT_SCRIPTS[id].new()
-	_event.configure(attempt_no, _tournament.rival_values(id))
+	_event.configure(attempt_no, {} if _practice_mode else _tournament.rival_values(id))
 	_event.hint_changed.connect(_on_hint)
 	_event.attempt_finished.connect(_on_attempt_finished)
 	s.add_child(_event)
@@ -494,9 +563,11 @@ func start_attempt() -> void:
 	_place(s, hud, Vector2.ZERO, Vector2(W, 110))
 	var name_l := GtoUi.label(_event_name(id), 36, GtoUi.C_WHITE, 900, HORIZONTAL_ALIGNMENT_LEFT)
 	_place(s, name_l, Vector2(26, 8), Vector2(560, 54))
-	var att := GtoUi.label(I18n.t("hud.attempt", { "n": attempt_no, "total": GtoData.ATTEMPTS }), 24, GtoUi.C_YELLOW, 800, HORIZONTAL_ALIGNMENT_LEFT)
+	var attempt_text := I18n.t("practice.attempt", { "n": attempt_no }) if _practice_mode else I18n.t("hud.attempt", { "n": attempt_no, "total": GtoData.ATTEMPTS })
+	var att := GtoUi.label(attempt_text, 24, GtoUi.C_YELLOW, 800, HORIZONTAL_ALIGNMENT_LEFT)
 	_place(s, att, Vector2(26, 60), Vector2(560, 36))
 	var pause := GtoUi.button(I18n.t("hud.pause"), "ghost", 30, 76)
+	pause.name = "PauseButton"
 	pause.focus_mode = Control.FOCUS_NONE
 	pause.pressed.connect(_toggle_pause)
 	_place(s, pause, Vector2(620, 17), Vector2(80, 76))
@@ -521,9 +592,14 @@ func _on_hint(text: String) -> void:
 	if _hint_label != null and is_instance_valid(_hint_label):
 		_hint_label.text = text
 func _on_attempt_finished(result: Dictionary) -> void:
-	if _event == null:
+	if _event == null or _state != "event":
 		return
-	_tournament.add_attempt(_event_id, result)
+	if _practice_mode:
+		var value: Variant = null if bool(result.get("foul", false)) else result.get("value")
+		if GtoData.is_better(_event_id, value, _practice_best.get(_event_id)):
+			_practice_best[_event_id] = value
+	else:
+		_tournament.add_attempt(_event_id, result)
 	_event.process_mode = Node.PROCESS_MODE_DISABLED
 	_show_attempt_result(result)
 func _show_attempt_result(result: Dictionary) -> void:
@@ -538,7 +614,8 @@ func _show_attempt_result(result: Dictionary) -> void:
 	_place(o, card, Vector2(36, 120), Vector2(648, 0))
 	var v := GtoUi.vbox(12)
 	card.add_child(v)
-	v.add_child(GtoUi.label(I18n.t("result.attempt_title", { "n": attempt_no }) + " · " + _event_name(id), 26, GtoUi.C_MUTED, 800))
+	var heading := I18n.t("practice.title") if _practice_mode else I18n.t("result.attempt_title", { "n": attempt_no })
+	v.add_child(GtoUi.label(heading + " · " + _event_name(id), 26, GtoUi.C_MUTED, 800))
 	var value_l := GtoUi.label(I18n.t("result.foul") if foul else GtoData.format_value(id, value), 80 if not foul else 56, GtoUi.C_RED if foul else GtoUi.C_NAVY, 900)
 	value_l.name = "ResultValue"
 	v.add_child(value_l)
@@ -571,10 +648,19 @@ func _show_attempt_result(result: Dictionary) -> void:
 	advice.custom_minimum_size = Vector2(440, 0)
 	fv.add_child(advice)
 	v.add_child(fb)
-	var best: Variant = _tournament.best_value(id)
-	if attempt_no > 1:
-		v.add_child(GtoUi.label(I18n.t("result.best", { "value": GtoData.format_value(id, best) }), 28, GtoUi.C_NAVY, 900))
-	if attempt_no < GtoData.ATTEMPTS:
+	var best: Variant = _practice_best.get(id) if _practice_mode else _tournament.best_value(id)
+	if _practice_mode or attempt_no > 1:
+		v.add_child(GtoUi.label(I18n.t("practice.best" if _practice_mode else "result.best", { "value": GtoData.format_value(id, best) }), 28, GtoUi.C_NAVY, 900))
+	if _practice_mode:
+		var retry := GtoUi.button(I18n.t("practice.retry"), "primary", 34, 100)
+		retry.name = "PracticeRetryButton"
+		retry.pressed.connect(start_attempt)
+		v.add_child(retry)
+		var choose := GtoUi.button(I18n.t("practice.choose"), "ghost", 28, 88)
+		choose.name = "PracticeChooseButton"
+		choose.pressed.connect(show_practice_menu)
+		v.add_child(choose)
+	elif attempt_no < GtoData.ATTEMPTS:
 		var retry := GtoUi.button(I18n.t("result.retry"), "primary", 34, 100)
 		retry.name = "RetryButton"
 		retry.pressed.connect(start_attempt)
@@ -733,7 +819,7 @@ func _build_pause() -> void:
 	card.add_child(v)
 	v.add_child(GtoUi.label(I18n.t("pause.title"), 56, GtoUi.C_NAVY, 900))
 	if _quit_confirm:
-		var q := GtoUi.wrap(GtoUi.label(I18n.t("pause.quit_confirm"), 28, GtoUi.C_INK, 800))
+		var q := GtoUi.wrap(GtoUi.label(I18n.t("practice.quit_confirm" if _practice_mode else "pause.quit_confirm"), 28, GtoUi.C_INK, 800))
 		q.custom_minimum_size = Vector2(490, 0)
 		v.add_child(q)
 		var yes := GtoUi.button(I18n.t("pause.quit_yes"), "primary", 32, 96)
@@ -758,6 +844,11 @@ func _build_pause() -> void:
 				_event.restart()
 		)
 		v.add_child(restart)
+	if _practice_mode:
+		var choose := GtoUi.button(I18n.t("practice.choose"), "blue", 28, 88)
+		choose.name = "PracticeChooseButton"
+		choose.pressed.connect(show_practice_menu)
+		v.add_child(choose)
 	var quit := GtoUi.button(I18n.t("pause.quit"), "ghost", 28, 84)
 	quit.pressed.connect(func() -> void:
 		_quit_confirm = true
@@ -776,7 +867,8 @@ func _close_pause() -> void:
 		_pause_root.remove_child(child)
 func _quit_to_title() -> void:
 	_close_pause()
-	TuningStore.end_run()
+	if not _practice_mode:
+		TuningStore.end_run()
 	_tournament = null
 	show_title()
 func _notification(what: int) -> void:
